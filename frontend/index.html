@@ -4,18 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Racez.io</title>
-  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="stylesheet" href="src/lobby-style.css">
-  <script type="module" src="/src/lobby-car.js"></script>
-  <script type="module" src="/src/lobby.js"></script>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <script src="https://unpkg.com" integrity="sha384-QfGw0R4npwfR5dPhK7V7G0NNR+eDrkBOqtXT22mGx56CokD6Gx18KyAQMtDQbQne" crossorigin="anonymous"></script>
-  <script src="https://cloudflare.com" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
-  <script src="https://jsdelivr.net" integrity="sha384-TY5zUGHKLnE6o0fkMvKh+E/u7bh4QeD18sxjB0VkaBctrYX7nYRaf/w4pp+D25b6" crossorigin="anonymous"></script>
-  <script src="https://fontawesome.com" crossorigin="anonymous"></script>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
+  <script type="module" src="src/lobby-car.js"></script>
+  <script type="module" src="src/lobby.js"></script>
   <style>
     html, body {
       margin: 0;
@@ -48,7 +40,7 @@
     document.addEventListener('click', activateFullScreen);
   </script>
   <script type="module">
-    import LobbyBackground from '/src/lobby-background.js';
+    import LobbyBackground from './src/lobby-background.js';
     let lobbyBackground;
     document.addEventListener('DOMContentLoaded', () => {
       lobbyBackground = new LobbyBackground('map1');
@@ -63,23 +55,75 @@
 </head>
 <body>
   <div id="rotate-message"><p>Rotate to Landscape</p></div>
-  <div id="loading-screen"><h1>RACEZ.IO</h1><div class="loading-text">Loading...</div></div>
+  <div id="loading-screen" style="display: none;"><h1>RACEZ.IO</h1><div class="loading-text">Loading...</div></div>
   <div class="game-container">
     <header class="game-header"><h1 class="game-title">RACEZ.IO</h1></header>
     <main class="game-content">
       <section class="left-panel">
         <div id="host-controls"><button id="create-party-btn">Create</button><div id="host-info" class="hidden"><span id="party-code"></span><button id="copy-code-btn"></button><button id="host-stop-btn"></button></div></div>
-        <div class="map-dropdown"><button class="dropdown-button"><span class="selected-map-name">Forest Freeway</span></button><div class="dropdown-content"><div class="dropdown-option selected" data-map-id="map1">Forest Freeway</div><div class="dropdown-option" data-map-id="map2">Snowy Speedway</div></div></div>
+        <div class="map-dropdown">
+          <button class="dropdown-button"><span class="selected-map-name">Forest Freeway</span></button>
+          <div class="dropdown-content">
+            <div class="dropdown-option selected" data-map-id="map1">Forest Freeway</div>
+            <div class="dropdown-option" data-map-id="map2">Snowy Speedway</div>
+          </div>
+        </div>
       </section>
       <section class="center-panel">
         <div id="car-model-container"></div>
-        <div class="color-options"><div class="color-option active" data-color="red" style="background:#ff7070"></div><div class="color-option" data-color="blue" style="background:#447bc9"></div></div>
-        <input type="text" id="player-name-input" maxlength="15">
+        <div class="color-options">
+          <div class="color-option active" data-color="red" style="background:#ff7070"></div>
+          <div class="color-option" data-color="blue" style="background:#447bc9"></div>
+        </div>
+        <input type="text" id="player-name-input" maxlength="15" placeholder="Player Name">
         <button id="play-btn" class="game-btn play-btn">PLAY GAME</button>
       </section>
       <section class="right-panel hidden"><ul id="player-list"></ul><input id="join-code-input"><button id="join-party-btn"></button><p id="join-status"></p></section>
     </main>
   </div>
   <div id="info-popup" class="hidden"><button id="close-info-btn"></button></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const playBtn = document.getElementById('play-btn');
+      const mapOptions = document.querySelectorAll('.dropdown-option');
+      const selectedMapName = document.querySelector('.selected-map-name');
+      const colorOptions = document.querySelectorAll('.color-option');
+
+      let currentMap = 'map1';
+      let currentColor = 'red';
+
+      mapOptions.forEach(option => {
+        option.addEventListener('click', () => {
+          mapOptions.forEach(opt => opt.classList.remove('selected'));
+          option.classList.add('selected');
+          currentMap = option.getAttribute('data-map-id');
+          selectedMapName.textContent = option.textContent;
+          document.dispatchEvent(new CustomEvent('mapChanged', { detail: { mapId: currentMap } }));
+        });
+      });
+
+      colorOptions.forEach(option => {
+        option.addEventListener('click', () => {
+          colorOptions.forEach(opt => opt.classList.remove('active'));
+          option.classList.add('active');
+          currentColor = option.getAttribute('data-color');
+        });
+      });
+
+      playBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        activateFullScreen();
+
+        const playerName = document.getElementById('player-name-input').value.trim() || 'Player1';
+        localStorage.setItem('playerName', playerName);
+        localStorage.setItem('carColor', currentColor);
+        localStorage.setItem('selectedMap', currentMap);
+
+        window.location.href = `game.html?map=${currentMap}&color=${currentColor}&name=${encodeURIComponent(playerName)}&solo=true`;
+      }, true);
+    });
+  </script>
 </body>
 </html>
